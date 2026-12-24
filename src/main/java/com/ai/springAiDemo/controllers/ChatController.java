@@ -1,45 +1,29 @@
 package com.ai.springAiDemo.controllers;
 
-import com.ai.springAiDemo.dtos.TopicSummary;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import com.ai.springAiDemo.dtos.ChatRequest;
-import com.ai.springAiDemo.dtos.ChatResponse;
-import com.ai.springAiDemo.services.ChatService;
-import lombok.AllArgsConstructor;
+import com.ai.springAiDemo.dtos.JobDetails;
+import com.ai.springAiDemo.services.ChatServices;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import reactor.core.publisher.Flux;
 
 @RestController
 @RequestMapping("/api/chat")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class ChatController {
-    private final ChatService chatService;
+    private final ChatServices chatServices;
 
     @PostMapping
-    public ResponseEntity<ChatResponse> chat(
-            @RequestBody ChatRequest chatRequest
-    ){
-        String reply = chatService.ask(chatRequest.message());
-        return ResponseEntity.ok(new ChatResponse(reply));
+    public String chat(
+            @Valid @RequestBody ChatRequest chatRequest){
+        return chatServices.chat(chatRequest.message(),chatRequest.aiRole());
     }
 
-    @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public ResponseEntity<Flux<String>> stream(@RequestBody ChatRequest request) {
-        if (request == null || request.message() == null || request.message().isBlank()) {
-            return ResponseEntity.badRequest().build();
-        }
-        return ResponseEntity.ok(chatService.stream(request.message()));
-    }
-
-    @PostMapping("/summary")
-    public ResponseEntity<TopicSummary> summary(@RequestBody ChatRequest request) {
-        if (request == null || request.message() == null || request.message().isBlank()) {
-            return ResponseEntity.badRequest().build();
-        }
-        return ResponseEntity.ok(chatService.analyze(request.message()));
+    @PostMapping("/analyzeJob")
+    public JobDetails analyzeJob(@RequestBody String jobDescription){
+        return chatServices.analyzeJob(jobDescription);
     }
 }

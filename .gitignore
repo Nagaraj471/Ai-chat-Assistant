@@ -13,7 +13,7 @@ target/
 .springBeans
 .sts4-cache
 # Secrets and local configuration
-.env
+src/.env
 .env.*
 application-local.properties
 *.pem
@@ -37,3 +37,7 @@ build/
 
 ### VS Code ###
 .vscode/
+.env
+.env.*
+.env
+.env.*
