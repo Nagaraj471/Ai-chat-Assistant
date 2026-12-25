@@ -4,6 +4,7 @@ import com.ai.springAiDemo.dtos.JobDetails;
 import com.ai.springAiDemo.enums.AiRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -11,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequiredArgsConstructor
 public class ChatServices {
     private final ChatClient chatClient;
-    public String chat(String message, AiRole aiRole){
+    public String chat(String message, AiRole aiRole,String sessionId){
         String systemPrompt=switch (aiRole){
             case JAVA_MENTOR ->
                     "You are a senior Java developer. Explain concepts to beginners using practical examples.";
@@ -24,6 +25,7 @@ public class ChatServices {
         return chatClient.prompt()
                 .system(systemPrompt)
                 .user(message)
+                .advisors(SessionAdvisors.session(sessionId))
                 .call()
                 .content();
     }
