@@ -9,12 +9,18 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class AiConfig {
 
-    @Bean
+    @Bean("sessionChatClient")
     public ChatClient chatClient(ChatClient.Builder builder,
                                  SessionService sessionService){
         return builder.defaultAdvisors(
                 SessionAdvisors.builder(sessionService)
                         .build()
         ).build();
+    }
+
+    @Bean("titleChatClient")
+    public ChatClient titleChatClient(
+            ChatClient.Builder builder) {
+        return builder.build();
     }
 }
