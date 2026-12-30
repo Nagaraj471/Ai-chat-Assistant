@@ -5,11 +5,15 @@ import com.ai.springAiDemo.enums.AiRole;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.document.Document;
 import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 import reactor.core.publisher.Flux;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -134,6 +138,32 @@ public class ChatServices {
                         Do not use quotation marks.
                         """
                 ).user(message)
+                .call()
+                .content();
+    }
+
+    public String answerFromDocuments(String question, List<Document> chunks) {
+
+        String context = chunks.stream()
+                .map(Document::getText)
+                .collect(Collectors.joining("\n\n"));
+
+        String prompt = """
+            Answer the user's question using only the context below.
+
+            If the answer is not available in the context,
+            clearly say that the uploaded documents do not contain
+            enough information to answer.
+
+            CONTEXT:
+            %s
+
+            QUESTION:
+            %s
+            """.formatted(context, question);
+
+        return titleChatClient.prompt()
+                .user(prompt)
                 .call()
                 .content();
     }
